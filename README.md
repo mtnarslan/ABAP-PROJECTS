@@ -170,8 +170,8 @@ Customer:           Jane Smith
 Agency:             Best Travel Agency
 Begin Date:         2026-08-10
 End Date:           2026-08-18
-Travel Total Price: 1250.00 EUR
-Budget Limit:       1500.00 EUR
+Travel Total Price: 1250.00 USD
+Budget Limit:       1500.00 USD
 Assessment:         WITHIN_BUDGET
 Review Status:      R
 ```
@@ -182,10 +182,10 @@ Review Status:      R
 Status:               R
 Currency:             EUR
 Review Count:         2
-Total Budget Limit:   2600.00 EUR
-Total Travel Value:   2250.00 EUR
-Lowest Budget Limit:  1100.00 EUR
-Highest Budget Limit: 1500.00 EUR
+Total Budget Limit:   2600.00 USD
+Total Travel Value:   2250.00 USD
+Lowest Budget Limit:  1100.00 USD
+Highest Budget Limit: 1500.00 USD
 ```
 
 *The values above are illustrative examples.*
