@@ -17,7 +17,14 @@ ENDCLASS.
 CLASS zcl_trvrev_sql_ma IMPLEMENTATION.
   METHOD if_oo_adt_classrun~main.
 
-    DELETE FROM ztrvrev_ma.
+    DELETE FROM ztrvrev_ma
+  WHERE review_no BETWEEN '91000001' AND '91000003'.
+
+    DATA(cleanup_rows) = sy-dbcnt.
+
+    out->write(
+      |Startup cleanup deleted rows: { cleanup_rows }|
+    ).
 
     DATA uuid_1 TYPE sysuuid_x16.
     DATA uuid_2 TYPE sysuuid_x16.
@@ -47,6 +54,24 @@ CLASS zcl_trvrev_sql_ma IMPLEMENTATION.
      status        = 'N'
      reviewer_note = 'Initial budget review'
  ).
+
+    SELECT SINGLE FROM /dmo/travel
+      FIELDS travel_id,
+             total_price,
+             currency_code
+      WHERE travel_id = @review_1-travel_id
+      INTO @DATA(travel_data_1).
+
+    IF sy-subrc <> 0.
+      out->write( |Travel { review_1-travel_id } does not exist. Review not inserted.| ).
+      RETURN.
+    ENDIF.
+
+    IF review_1-currency_code <> travel_data_1-currency_code.
+      out->write( |Currency mismatch. Review: { review_1-currency_code }, Travel: { travel_data_1-currency_code }| ).
+      RETURN.
+    ENDIF.
+
     INSERT ztrvrev_ma FROM @review_1.
     DATA(inserted_rows1) = sy-dbcnt.
 
@@ -54,19 +79,9 @@ CLASS zcl_trvrev_sql_ma IMPLEMENTATION.
       |Inserted rows: { inserted_rows1 }|
     ).
 
-    SELECT SINGLE FROM ztrvrev_ma
-      FIELDS uuid,
-             review_no,
-             travel_id,
-             budget_limit,
-             currency_code,
-             status,
-             reviewer_note
-         WHERE uuid = @uuid_1
-      INTO @DATA(created_review1).
+      out->write( travel_data_1 ).
 
-    out->write( 'After INSERT' ).
-    out->write( created_review1 ).
+    out->write( '==========================================================================================' ).
 
     DATA(review_2) = VALUE ztrvrev_ma(
         uuid          = uuid_2
@@ -77,6 +92,24 @@ CLASS zcl_trvrev_sql_ma IMPLEMENTATION.
         status        = 'N'
         reviewer_note = 'Budget assessment'
     ).
+
+    SELECT SINGLE FROM /dmo/travel
+      FIELDS travel_id,
+             total_price,
+             currency_code
+      WHERE travel_id = @review_2-travel_id
+      INTO @DATA(travel_data_2).
+
+    IF sy-subrc <> 0.
+      out->write( |Travel { review_2-travel_id } does not exist. Review not inserted.| ).
+      RETURN.
+    ENDIF.
+
+    IF review_2-currency_code <> travel_data_2-currency_code.
+      out->write( |Currency mismatch. Review: { review_2-currency_code }, Travel: { travel_data_2-currency_code }| ).
+      RETURN.
+    ENDIF.
+
     INSERT ztrvrev_ma FROM @review_2.
     DATA(inserted_rows2) = sy-dbcnt.
 
@@ -84,19 +117,10 @@ CLASS zcl_trvrev_sql_ma IMPLEMENTATION.
       |Inserted rows: { inserted_rows2 }|
     ).
 
-    SELECT SINGLE FROM ztrvrev_ma
-      FIELDS uuid,
-             review_no,
-             travel_id,
-             budget_limit,
-             currency_code,
-             status,
-             reviewer_note
-         WHERE uuid = @uuid_2
-      INTO @DATA(created_review2).
+    out->write( travel_data_2 ).
 
-    out->write( 'After INSERT' ).
-    out->write( created_review2 ).
+
+    out->write( '==========================================================================================' ).
 
     DATA(review_3) = VALUE ztrvrev_ma(
         uuid          = uuid_3
@@ -108,38 +132,38 @@ CLASS zcl_trvrev_sql_ma IMPLEMENTATION.
         reviewer_note = 'Final budget review'
     ).
 
-    INSERT ztrvrev_ma FROM @review_3.
+    SELECT SINGLE FROM /dmo/travel
+      FIELDS travel_id,
+             total_price,
+             currency_code
+      WHERE travel_id = @review_3-travel_id
+      INTO @DATA(travel_data_3).
 
+    IF sy-subrc <> 0.
+      out->write( |Travel { review_3-travel_id } does not exist. Review not inserted.| ).
+      RETURN.
+    ENDIF.
+
+    IF review_3-currency_code <> travel_data_3-currency_code.
+      out->write( |Currency mismatch. Review: { review_3-currency_code }, Travel: { travel_data_3-currency_code }| ).
+      RETURN.
+    ENDIF.
+
+    INSERT ztrvrev_ma FROM @review_3.
     DATA(inserted_rows3) = sy-dbcnt.
 
     out->write(
       |Inserted rows: { inserted_rows3 }|
     ).
 
-    SELECT SINGLE FROM ztrvrev_ma
-      FIELDS uuid,
-             review_no,
-             travel_id,
-             budget_limit,
-             currency_code,
-             status,
-             reviewer_note
-         WHERE uuid = @uuid_3
-      INTO @DATA(created_review3).
+    out->write( travel_data_3 ).
 
-    out->write( 'After INSERT' ).
-    out->write( created_review3 ).
-out->write( '==========================================================================================================' ).
+
+    out->write( '==========================================================================================================' ).
 
     UPDATE ztrvrev_ma
     SET status = 'R'
     WHERE uuid = @uuid_1.
-
-    DATA(updates_row) = sy-dbcnt.
-
-    out->write(
-      |Updated rows: { updates_row }|
-    ).
 
     SELECT SINGLE FROM ztrvrev_ma
       FIELDS uuid,
@@ -150,45 +174,43 @@ out->write( '===================================================================
              status,
              reviewer_note
          WHERE uuid = @uuid_1
-      INTO @DATA(updated_review).
+      INTO @DATA(updated_review_1).
 
-    out->write( 'After UPDATE' ).
-    out->write( updated_review ).
-out->write( '==========================================================================================================' ).
+    IF sy-subrc <> 0.
+      out->write( |Travel { updated_review_1-travel_id } does not exist. Review not updated.| ).
+      RETURN.
+    ENDIF.
+
+      out->write( updated_review_1 ).
+
+    out->write( '==========================================================================================================' ).
 
     UPDATE ztrvrev_ma
    SET status = 'R'
    WHERE uuid = @uuid_2.
 
-    DATA(updates_row1) = sy-dbcnt.
-
-    out->write(
-      |Updated rows: { updates_row1 }|
-    ).
-
     SELECT SINGLE FROM ztrvrev_ma
-      FIELDS uuid,
-             review_no,
-             travel_id,
-             budget_limit,
-             currency_code,
-             status,
-             reviewer_note
-         WHERE uuid = @uuid_2
-      INTO @DATA(updated_row2).
+       FIELDS uuid,
+              review_no,
+              travel_id,
+              budget_limit,
+              currency_code,
+              status,
+              reviewer_note
+          WHERE uuid = @uuid_2
+       INTO @DATA(updated_review_2).
 
-    out->write( 'After UPDATE' ).
-    out->write( updated_row2 ).
-out->write( '==========================================================================================================' ).
+    IF sy-subrc <> 0.
+      out->write( |Travel { updated_review_2-travel_id } does not exist. Review not updated.| ).
+      RETURN.
+    ENDIF.
 
-    DELETE FROM ztrvrev_ma
-   WHERE uuid = @uuid_3.
+    out->write( updated_review_2 ).
 
-    DATA(deleted_row) = sy-dbcnt.
+    out->write( '==========================================================================================================' ).
 
-    out->write(
-      |Deleted rows: { deleted_row }|
-    ).
+   DELETE FROM ztrvrev_ma
+    WHERE uuid = @uuid_3.
 
     SELECT SINGLE FROM ztrvrev_ma
       FIELDS uuid,
@@ -199,12 +221,16 @@ out->write( '===================================================================
              status,
              reviewer_note
          WHERE uuid = @uuid_3
-      INTO @DATA(deleted_review).
+      INTO @DATA(deleted_review_3).
 
-    out->write( 'After DELETE' ).
-    out->write( deleted_review ).
+   IF sy-subrc <> 0.
+      out->write( |Travel { deleted_review_3-travel_id } does not exist. Review not deleted.| ).
+      RETURN.
+    ENDIF.
 
-out->write( '==========================================================================================================' ).
+      out->write( deleted_review_3 ).
+
+    out->write( '==========================================================================================================' ).
 
     DATA test_travel_id TYPE /dmo/travel_id.
 
